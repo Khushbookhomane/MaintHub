@@ -1,0 +1,28 @@
+{
+  "name": "mainthub-backend",
+  "version": "1.0.0",
+  "description": "MAINTHUB Industrial AI Predictive Maintenance Platform - Backend API & Real-time Telemetry Service",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "seed": "node seed/seed.js",
+    "import:dataset": "node scripts/importDataset.js",
+    "export:dataset": "node scripts/exportDataset.js",
+    "db:create": "node scripts/createDatabase.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^9.13.5",
+    "socket.io": "^4.7.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  },
+  "author": "MAINTHUB Industrial Technologies",
+  "license": "MIT"
+}

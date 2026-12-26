@@ -1,0 +1,62 @@
+{
+  "exported_at_utc": "2026-12-16T20:09:09.510761+00:00",
+  "data_source": "ILLUSTRATIVE_SAMPLE",
+  "dataset_path": "sample_dataset.csv",
+  "train_rows": 445,
+  "test_rows": 155,
+  "best_classifier": "Logistic Regression",
+  "supervised_metrics": {
+    "Logistic Regression": {
+      "accuracy": 1.0,
+      "precision_macro": 1.0,
+      "recall_macro": 1.0,
+      "f1_macro": 1.0,
+      "critical_recall": 1.0,
+      "cv_f1_macro": 1.0,
+      "roc_auc": 1.0
+    },
+    "Decision Tree": {
+      "accuracy": 0.9484,
+      "precision_macro": 0.9192,
+      "recall_macro": 0.9333,
+      "f1_macro": 0.917,
+      "critical_recall": 1.0,
+      "cv_f1_macro": 0.9963,
+      "roc_auc": 0.9564
+    },
+    "Random Forest": {
+      "accuracy": 1.0,
+      "precision_macro": 1.0,
+      "recall_macro": 1.0,
+      "f1_macro": 1.0,
+      "critical_recall": 1.0,
+      "cv_f1_macro": 1.0,
+      "roc_auc": 1.0
+    },
+    "Gradient Boosting": {
+      "accuracy": 1.0,
+      "precision_macro": 1.0,
+      "recall_macro": 1.0,
+      "f1_macro": 1.0,
+      "critical_recall": 1.0,
+      "cv_f1_macro": 0.9978,
+      "roc_auc": 1.0
+    }
+  },
+  "regression_metrics": null,
+  "anomaly_detection": {
+    "baseline_source": "Healthy training subset",
+    "iso_forest_test_anomaly_rate": 0.4387,
+    "lof_test_anomaly_rate": 0.4516,
+    "Isolation Forest": {
+      "precision": 0.9559,
+      "recall": 1.0,
+      "f1": 0.9774
+    },
+    "Local Outlier Factor": {
+      "precision": 0.9286,
+      "recall": 1.0,
+      "f1": 0.963
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "mainthub-predictive-maintenance",
+  "version": "1.0.0",
+  "description": "MAINTHUB Industrial AI Predictive Maintenance Mobile Application",
+  "scripts": {
+    "app": "cd frontend && npx -y expo start",
+    "app:android": "cd frontend && npx -y expo start --android",
+    "android": "cd frontend && npx -y expo start --android",
+    "app:ios": "cd frontend && npx -y expo start --ios",
+    "ios": "cd frontend && npx -y expo start --ios",
+    "mobile": "cd frontend && npx -y expo start",
+    "start": "cd frontend && npx -y expo start",
+    "start:backend": "cd backend && npm start",
+    "dev:backend": "cd backend && npm run dev",
+    "seed": "cd backend && npm run seed",
+    "install:all": "cd backend && npm install && cd ../frontend && npm install --legacy-peer-deps"
+  },
+  "keywords": [
+    "predictive-maintenance",
+    "reactnative",
+    "mobile-app",
+    "android",
+    "ios",
+    "iiot",
+    "esp32",
+    "vibration-analysis",
+    "ai-diagnostics"
+  ],
+  "author": "MAINTHUB Industrial Technologies",
+  "license": "MIT"
+}

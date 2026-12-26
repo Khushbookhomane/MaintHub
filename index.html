@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>MaintHub | Predictive Maintenance Platform</title>
+  <meta name="description" content="MaintHub Industrial Predictive Maintenance Platform - Real-time ESP32 IoT Telemetry, AI Diagnostics, and Machine Health Monitoring">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Material Symbols -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS for utility fallback -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface": "#11131a",
+            "surface-container": "#1d1f27",
+            "surface-container-high": "#282a31",
+            "surface-container-highest": "#32343c",
+            "surface-container-low": "#191b23",
+            "surface-container-lowest": "#0c0e15",
+            "surface-bright": "#373941",
+            "primary": "#b2c5ff",
+            "primary-container": "#0052cc",
+            "on-primary": "#002b73",
+            "secondary": "#bec6e0",
+            "secondary-container": "#3f465c",
+            "tertiary": "#ffb59b",
+            "tertiary-container": "#a33500",
+            "error": "#ffb4ab",
+            "error-container": "#93000a",
+            "outline": "#8d90a0",
+            "outline-variant": "#434654"
+          }
+        }
+      }
+    };
+  </script>
+  
+  <!-- Custom Industrial Precision Design System Styles -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-viewport-wrapper">
+    <div class="app-container" id="app-container">
+      
+      <!-- Fixed Header -->
+      <header class="app-header">
+        <a href="#dashboard" class="header-brand" id="brand-home-btn">
+          <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBO-gmrN0hnCa8tWnbv0eMr0DLckkH_WMYg_TIp_S2iYwTQpCwy8hSULrw3MH4qnf26QBxmnJj4fRSxPUAGGUBK0TfPQgQ97C1Nl23TGZx7RXBExkR7SrcRqk32FYm2_eqayk-xUFrAoAFL8q7qNVvIW7E9xgmz17Zs4vqxBfIwzBuibEz2hV_kl2PtlYzeKsTrWZ5vuvJPwl7fZljChecBry2Zm63_ZYqvtMzFAkQaHeo3GpzElW8L" 
+               alt="MaintHub Brand Logo" class="header-logo" id="main-logo">
+          <div class="header-title-badge">
+            <span class="header-title" id="page-header-title">Dashboard</span>
+          </div>
+        </a>
+
+        <div class="header-actions">
+          <!-- Viewport Mode Toggle (Mobile / Console) -->
+          <button class="icon-btn" id="btn-toggle-layout" title="Toggle Mobile / Wide View">
+            <span class="material-symbols-outlined text-[20px]" id="layout-icon">devices</span>
+          </button>
+          
+          <!-- Notifications Bell -->
+          <button class="icon-btn" id="btn-notifications" title="System Notifications">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <span class="badge-dot" id="notif-badge"></span>
+          </button>
+          
+          <!-- Profile Avatar -->
+          <div class="profile-avatar-wrap" id="btn-profile" title="Operator Profile">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAY7U-0b2AW7aLZA1-F8cXIStA-QECzvENShQz-nrZ2imPJS6slFkwoyAs8quucGczcT2rYP2z1OOBUKsJYECTO1vAtnmBzwY1cGJXCNih3LvTyzsGSnsVqDJMLxujbHrF-8N0ZCWvZG2T89LggHETxbtCWR-xwQ7eBvh-zNbz0w5MP4WDnw7SAX3NgSh85GOmDR5-GDHVe5OB-HucySC9VOYvHdeYIhDjr6JW3HBbyEJ0PniWqs46h" 
+                 alt="Operator Profile" class="profile-avatar">
+          </div>
+        </div>
+      </header>
+
+      <!-- Toast Container -->
+      <div class="toast-container" id="toast-container"></div>
+
+      <!-- Main Application Views -->
+      <main class="app-main">
+
+        <!-- ==========================================
+             VIEW 1: DASHBOARD
+             ========================================== -->
+        <section class="view-section active" id="view-dashboard">
+          
+          <!-- Health Hero Gauge Card -->
+          <div class="card health-hero-card" id="card-health-hero">
+            <div class="gauge-circular-container">
+              <svg class="gauge-svg" viewBox="0 0 100 100">
+                <circle class="gauge-bg-circle" cx="50" cy="50" r="45"></circle>
+                <circle class="gauge-fill-circle" id="health-gauge" cx="50" cy="50" r="45"
+                        stroke-dasharray="282.7" stroke-dashoffset="5.65"></circle>
+              </svg>
+              <div class="gauge-center-content">
+                <span class="gauge-score" id="health-score-val">98<small>%</small></span>
+                <span class="gauge-label" id="health-score-status">Healthy</span>
+              </div>
+            </div>
+            <p class="text-on-surface-variant text-[14px] text-center mt-3" id="health-desc">
+              System operating within optimal industrial tolerances.
+            </p>
+          </div>
+
+          <!-- Quick Telemetry Stats Grid -->
+          <div class="stats-grid mobile-grid-expand">
+            
+            <!-- Temperature Card -->
+            <div class="stat-box">
+              <div class="stat-header">
+                <span class="material-symbols-outlined text-tertiary">thermostat</span>
+                <span>Temp</span>
+              </div>
+              <div class="stat-value">
+                <span id="dash-temp">34.2</span><span class="stat-unit">°C</span>
+              </div>
+            </div>
+
+            <!-- RPM Card -->
+            <div class="stat-box">
+              <div class="stat-header">
+                <span class="material-symbols-outlined text-primary">autorenew</span>
+                <span>RPM</span>
+              </div>
+              <div class="stat-value" id="dash-rpm">1485</div>
+            </div>
+
+            <!-- Humidity Card -->
+            <div class="stat-box">
+              <div class="stat-header">
+                <span class="material-symbols-outlined text-secondary">water_drop</span>
+                <span>Humidity</span>
+              </div>
+              <div class="stat-value">
+                <span id="dash-humidity">42.8</span><span class="stat-unit">%</span>
+              </div>
+            </div>
+
+            <!-- Peak Vibration Mini Box -->
+            <div class="stat-box">
+              <div class="stat-header">
+                <span class="material-symbols-outlined text-tertiary">speed</span>
+                <span>Peak Vib</span>
+              </div>
+              <div class="stat-value">
+                <span id="dash-peak-vib">0.02</span><span class="stat-unit">g</span>
+              </div>
+            </div>
+
+            <!-- Vibration Sparkline Card (Full Width) -->
+            <div class="stat-box stat-sparkline-box">
+              <div class="flex justify-between items-center mb-1">
+                <div class="stat-header">
+                  <span class="material-symbols-outlined text-primary">vibration</span>
+                  <span>Vibration Waveform (24h)</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-primary/20 text-primary font-label-sm text-[10px] uppercase">
+                  Low (Nominal)
+                </span>
+              </div>
+              <svg class="sparkline-svg" preserveAspectRatio="none" viewBox="0 0 200 40">
+                <path id="vib-sparkline" class="text-primary" fill="none" stroke="currentColor" stroke-width="2"
+                      d="M0,20 Q10,10 20,20 T40,20 T60,15 T80,25 T100,20 T120,18 T140,22 T160,20 T180,15 T200,20"></path>
+                <path class="text-primary/10" fill="currentColor"
+                      d="M0,20 Q10,10 20,20 T40,20 T60,15 T80,25 T100,20 T120,18 T140,22 T160,20 T180,15 T200,20 L200,40 L0,40 Z"></path>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Today's Alerts Card -->
+          <div class="card flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-headline-md text-[17px] text-on-surface">Today's Alerts</h3>
+              <span class="w-2.5 h-2.5 rounded-full bg-surface-container-highest relative flex items-center justify-center">
+                <span class="absolute inset-0 rounded-full bg-primary animate-ping opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+              </span>
+            </div>
+            
+            <div class="flex items-center gap-3 bg-surface p-3 rounded-lg border border-primary/20 mt-1">
+              <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+              </div>
+              <div class="flex-1">
+                <p class="font-mono text-[14px] font-semibold text-on-surface">No critical issues</p>
+                <p class="text-[12px] text-on-surface-variant leading-snug">
+                  All sensors reporting nominal operational status over the last 24h.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent AI Insights Teaser Card -->
+          <div class="card card-accent-top card-accent-tertiary flex flex-col gap-3">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-tertiary">psychology</span>
+              <h3 class="text-headline-md text-[17px] text-on-surface">AI Diagnostics Preview</h3>
+            </div>
+            
+            <div>
+              <div class="flex justify-between items-end mb-1.5">
+                <span class="text-label-sm text-on-surface-variant">Motor Bearing RUL</span>
+                <span class="text-data-lg text-tertiary font-mono">92%</span>
+              </div>
+              <div class="w-full h-2 bg-surface-container-highest rounded-full overflow-hidden">
+                <div class="h-full bg-tertiary rounded-full w-[92%] transition-all duration-500"></div>
+              </div>
+              <p class="text-[12px] text-on-surface-variant mt-2 leading-relaxed">
+                Predictive model indicates standard degradation. Estimated replacement needed in ~8,400 operating hours.
+              </p>
+            </div>
+            
+            <button class="btn btn-secondary btn-full" id="btn-goto-ai">
+              <span class="material-symbols-outlined text-[18px]">analytics</span>
+              View Full AI Report
+            </button>
+          </div>
+
+        </section>
+
+        <!-- ==========================================
+             VIEW 2: BLUETOOTH CONNECTIVITY
+             ========================================== -->
+        <section class="view-section" id="view-bluetooth">
+          
+          <!-- Connection Status Card -->
+          <div class="card card-high flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary" id="bt-status-icon-wrap">
+                  <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">bluetooth_connected</span>
+                </div>
+                <div>
+                  <h2 class="text-headline-md text-[18px] text-on-surface" id="bt-active-device-name">ESP32_LATHE_01</h2>
+                  <p class="text-[13px] text-primary font-medium" id="bt-connection-state-text">Connected • Streaming Active</p>
+                </div>
+              </div>
+              <button class="icon-btn" id="btn-bt-disconnect" title="Disconnect / Reconnect">
+                <span class="material-symbols-outlined">sync</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 mt-1">
+              <div class="bg-surface-container-low rounded-lg p-3 flex flex-col gap-1">
+                <span class="text-label-sm text-on-surface-variant">Signal Strength</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-primary text-[20px]">signal_cellular_4_bar</span>
+                  <span class="text-data-lg text-on-surface" id="bt-rssi-val">-45 dBm</span>
+                </div>
+              </div>
+              <div class="bg-surface-container-low rounded-lg p-3 flex flex-col gap-1">
+                <span class="text-label-sm text-on-surface-variant">Last Sync</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-on-surface-variant text-[20px]">update</span>
+                  <span class="text-data-lg text-on-surface" id="bt-last-sync">Just now</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-Time Data Stream Terminal -->
+          <div class="card card-high flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-primary">terminal</span>
+                <h3 class="text-headline-md text-[16px] text-on-surface">Serial Telemetry Stream</h3>
+              </div>
+              <div class="flex items-center gap-2">
+                <button class="text-label-sm text-on-surface-variant hover:text-primary transition-colors" id="btn-clear-stream">Clear</button>
+                <span class="flex h-2.5 w-2.5 relative">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span>
+                </span>
+              </div>
+            </div>
+
+            <div class="terminal-container" id="bt-terminal-stream">
+              <div class="term-line term-dim">> INIT SYNC PROTOCOL... OK</div>
+              <div class="term-line term-dim">> BAUD: 115200 | BLE UUID: 0xFFE0</div>
+              <div class="term-line">> RECEIVING TELEMETRY STREAM...</div>
+              <div class="term-line term-prefix">> [ESP32_01] Temp: 34.0°C, RPM: 1480, VIB: 0.02g</div>
+              <div class="term-line term-prefix">> [ESP32_01] Temp: 34.1°C, RPM: 1482, VIB: 0.02g</div>
+              <div class="term-line term-highlight">> [ESP32_01] Temp: <span id="stream-temp">34.2</span>°C, RPM: <span id="stream-rpm">1485</span>, VIB: <span id="stream-vib">0.02</span>g</div>
+            </div>
+          </div>
+
+          <!-- Device Scanner / Nearby Devices -->
+          <div class="card p-0 overflow-hidden flex flex-col">
+            <div class="p-4 flex items-center justify-between bg-surface-container-high border-b border-outline-variant/30">
+              <div>
+                <h3 class="text-headline-md text-[17px] text-on-surface">Nearby Bluetooth Nodes</h3>
+                <p class="text-[12px] text-on-surface-variant">2.4 GHz Industrial BLE Mesh</p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-scan-bt">
+                <span class="material-symbols-outlined text-[16px]">search</span>
+                <span id="scan-btn-label">Scan</span>
+              </button>
+            </div>
+
+            <div class="device-list" id="nearby-device-list">
+              <!-- Device 1 -->
+              <div class="device-item" data-device="ESP32-Machine-01">
+                <div class="device-meta">
+                  <div class="device-icon-box">
+                    <span class="material-symbols-outlined">precision_manufacturing</span>
+                  </div>
+                  <div>
+                    <div class="font-semibold text-on-surface text-[14px]">ESP32-Machine-01</div>
+                    <div class="font-mono text-on-surface-variant text-[11px]">MAC: 00:1B:44:11:3A:B7</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-secondary text-[18px]">signal_cellular_3_bar</span>
+                  <button class="btn btn-secondary btn-sm btn-device-connect" data-device="ESP32-Machine-01">Connect</button>
+                </div>
+              </div>
+
+              <!-- Device 2 -->
+              <div class="device-item" data-device="Sensor-Hub-B">
+                <div class="device-meta">
+                  <div class="device-icon-box">
+                    <span class="material-symbols-outlined">sensors</span>
+                  </div>
+                  <div>
+                    <div class="font-semibold text-on-surface text-[14px]">Sensor-Hub-B</div>
+                    <div class="font-mono text-on-surface-variant text-[11px]">MAC: 00:1B:44:22:9C:F1</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-on-surface-variant text-[18px]">signal_cellular_1_bar</span>
+                  <button class="btn btn-secondary btn-sm btn-device-connect" data-device="Sensor-Hub-B">Connect</button>
+                </div>
+              </div>
+
+              <!-- Device 3 -->
+              <div class="device-item" data-device="CNC-Vibro-Node-4">
+                <div class="device-meta">
+                  <div class="device-icon-box">
+                    <span class="material-symbols-outlined">memory</span>
+                  </div>
+                  <div>
+                    <div class="font-semibold text-on-surface text-[14px]">CNC-Vibro-Node-4</div>
+                    <div class="font-mono text-on-surface-variant text-[11px]">MAC: 00:1B:44:77:81:22</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-primary text-[18px]">signal_cellular_4_bar</span>
+                  <button class="btn btn-secondary btn-sm btn-device-connect" data-device="CNC-Vibro-Node-4">Connect</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bluetooth Config Settings -->
+          <div class="card card-high flex items-center justify-between">
+            <div>
+              <div class="font-semibold text-on-surface text-[14px]">Auto-reconnect</div>
+              <div class="text-[12px] text-on-surface-variant">Automatically resume link on signal detection</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" checked class="sr-only peer" id="toggle-auto-reconnect">
+              <div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+            </label>
+          </div>
+
+        </section>
+
+        <!-- ==========================================
+             VIEW 3: LIVE TELEMETRY
+             ========================================== -->
+        <section class="view-section" id="view-live">
+          
+          <!-- Header & Live Status Pill -->
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="text-headline-lg text-on-surface">Telemetry</h1>
+              <p class="text-[13px] text-on-surface-variant">Live Machine Sensor Hub</p>
+            </div>
+            <div class="px-3 py-1 bg-primary-container/30 border border-primary/40 text-primary rounded-full flex items-center gap-2">
+              <div class="w-2 h-2 rounded-full bg-primary animate-pulse"></div>
+              <span class="text-label-sm text-[11px]">OPERATIONAL</span>
+            </div>
+          </div>
+
+          <!-- View Switcher (Gauges vs Raw Data) -->
+          <div class="flex items-center bg-surface-container p-1 rounded-lg border border-border">
+            <button class="flex-1 py-2 bg-surface-bright text-on-surface rounded font-label-sm flex items-center justify-center gap-1.5 transition-colors" id="btn-view-gauges">
+              <span class="material-symbols-outlined text-[18px]">speed</span>
+              Gauges
+            </button>
+            <button class="flex-1 py-2 text-on-surface-variant hover:text-on-surface rounded font-label-sm flex items-center justify-center gap-1.5 transition-colors" id="btn-view-raw">
+              <span class="material-symbols-outlined text-[18px]">table_chart</span>
+              Raw Data
+            </button>
+          </div>
+
+          <!-- Gauges View Container -->
+          <div id="live-gauges-container" class="flex flex-col gap-3">
+            
+            <!-- 4 High Precision Circular Gauges Grid -->
+            <div class="telemetry-gauges-grid">
+              
+              <!-- 1. Core Temp Gauge -->
+              <div class="mini-gauge-card">
+                <div class="mini-gauge-header">
+                  <span>Core Temp</span>
+                  <span class="material-symbols-outlined text-[16px] text-tertiary">thermostat</span>
+                </div>
+                <div class="mini-gauge-circle-wrap">
+                  <svg class="mini-gauge-svg" viewBox="0 0 36 36">
+                    <path class="text-surface-bright" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3"></path>
+                    <path class="text-tertiary transition-all duration-300" id="live-gauge-temp-path" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="65, 100" stroke-linecap="round" stroke-width="3"></path>
+                  </svg>
+                  <div class="mini-gauge-readout">
+                    <span class="val" id="live-gauge-temp-val">65.2</span>
+                    <span class="unit">°C</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. Humidity Gauge -->
+              <div class="mini-gauge-card">
+                <div class="mini-gauge-header">
+                  <span>Humidity</span>
+                  <span class="material-symbols-outlined text-[16px] text-secondary">water_drop</span>
+                </div>
+                <div class="mini-gauge-circle-wrap">
+                  <svg class="mini-gauge-svg" viewBox="0 0 36 36">
+                    <path class="text-surface-bright" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 31.831" fill="none" stroke="currentColor" stroke-width="3"></path>
+                    <path class="text-secondary transition-all duration-300" id="live-gauge-hum-path" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="42, 100" stroke-linecap="round" stroke-width="3"></path>
+                  </svg>
+                  <div class="mini-gauge-readout">
+                    <span class="val" id="live-gauge-hum-val">42.8</span>
+                    <span class="unit">%</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. RPM Gauge -->
+              <div class="mini-gauge-card">
+                <div class="mini-gauge-header">
+                  <span>Drive RPM</span>
+                  <span class="material-symbols-outlined text-[16px] text-primary">autorenew</span>
+                </div>
+                <div class="mini-gauge-circle-wrap">
+                  <svg class="mini-gauge-svg" viewBox="0 0 36 36">
+                    <path class="text-surface-bright" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3"></path>
+                    <path class="text-primary transition-all duration-300" id="live-gauge-rpm-path" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="80, 100" stroke-linecap="round" stroke-width="3"></path>
+                  </svg>
+                  <div class="mini-gauge-readout">
+                    <span class="val" id="live-gauge-rpm-val">3200</span>
+                    <span class="unit">RPM</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4. Peak Vibration Gauge -->
+              <div class="mini-gauge-card">
+                <div class="mini-gauge-header">
+                  <span>Peak Vib</span>
+                  <span class="material-symbols-outlined text-[16px] text-error">vibration</span>
+                </div>
+                <div class="mini-gauge-circle-wrap">
+                  <svg class="mini-gauge-svg" viewBox="0 0 36 36">
+                    <path class="text-surface-bright" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3"></path>
+                    <path class="text-error transition-all duration-300" id="live-gauge-vib-path" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="25, 100" stroke-linecap="round" stroke-width="3"></path>
+                  </svg>
+                  <div class="mini-gauge-readout">
+                    <span class="val" id="live-gauge-vib-val">1.2</span>
+                    <span class="unit">mm/s</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Large Real-Time 3-Axis Vibration Spectrum Chart -->
+            <div class="vibration-spectrum-card">
+              <div class="flex justify-between items-center w-full">
+                <h2 class="text-headline-md text-[17px] text-on-surface">Vibration Spectrum</h2>
+                <div class="chart-legend">
+                  <div class="legend-item">
+                    <span class="legend-dot bg-primary"></span>
+                    <span>X-Axis</span>
+                  </div>
+                  <div class="legend-item">
+                    <span class="legend-dot bg-secondary"></span>
+                    <span>Y-Axis</span>
+                  </div>
+                  <div class="legend-item">
+                    <span class="legend-dot bg-tertiary"></span>
+                    <span>Z-Axis</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Animated Multi-Harmonic SVG Waves -->
+              <div class="chart-canvas-box">
+                <div class="chart-grid-lines">
+                  <div class="chart-grid-line"></div>
+                  <div class="chart-grid-line"></div>
+                  <div class="chart-grid-line"></div>
+                  <div class="chart-grid-line"></div>
+                </div>
+                <svg class="spectrum-svg" preserveAspectRatio="none" viewBox="0 0 300 120">
+                  <path id="live-chart-x" class="text-primary transition-all duration-300 ease-linear" fill="none" stroke="currentColor" stroke-width="1.8"
+                        d="M0,60 Q20,30 40,60 T80,60 T120,60 T160,60 T200,60 T240,60 T280,60 T320,60"></path>
+                  <path id="live-chart-y" class="text-secondary transition-all duration-300 ease-linear" opacity="0.8" fill="none" stroke="currentColor" stroke-width="1.8"
+                        d="M0,70 Q20,50 40,70 T80,70 T120,70 T160,70 T200,70 T240,70 T280,70 T320,70"></path>
+                  <path id="live-chart-z" class="text-tertiary transition-all duration-300 ease-linear" opacity="0.6" fill="none" stroke="currentColor" stroke-width="1.8"
+                        d="M0,50 Q20,80 40,50 T80,50 T120,50 T160,50 T200,50 T240,50 T280,50 T320,50"></path>
+                </svg>
+              </div>
+
+              <div class="flex justify-between items-center w-full text-[12px] text-on-surface-variant font-mono">
+                <span>Update Rate: 200ms</span>
+                <span class="text-primary font-semibold">Peak: 120.4 Hz</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Raw Data Table View (Initially Hidden) -->
+          <div id="live-raw-container" class="hidden flex flex-col gap-2">
+            <div class="card p-0 overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left font-mono text-[12px]">
+                  <thead class="bg-surface-container-highest text-on-surface-variant border-b border-border">
+                    <tr>
+                      <th class="p-2.5">Time</th>
+                      <th class="p-2.5">Temp (°C)</th>
+                      <th class="p-2.5">RPM</th>
+                      <th class="p-2.5">Vib (X/Y/Z)</th>
+                      <th class="p-2.5">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="raw-data-tbody" class="divide-y divide-border/40 text-on-surface">
+                    <!-- Populated dynamically via app.js -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ==========================================
+             VIEW 4: AI DIAGNOSTICS
+             ========================================== -->
+        <section class="view-section" id="view-ai-diagnostics">
+          
+          <!-- AI Title Header -->
+          <div class="flex items-center gap-2 mt-1">
+            <span class="material-symbols-outlined text-tertiary-container text-[28px]" style="font-variation-settings: 'FILL' 1;">psychology</span>
+            <h2 class="text-headline-md text-on-surface">AI Predictive Diagnosis</h2>
+          </div>
+
+          <!-- Motor Bearing Status Alert Card -->
+          <div class="card card-accent-top card-accent-tertiary flex flex-col gap-2">
+            <div class="flex justify-between items-start">
+              <div class="flex items-center gap-1.5 text-tertiary">
+                <span class="material-symbols-outlined text-[20px]">warning</span>
+                <span class="font-mono text-[14px] font-semibold text-on-surface">Motor Bearing Status</span>
+              </div>
+              <div class="bg-tertiary-container/20 text-tertiary px-2.5 py-0.5 rounded-full flex items-center gap-1.5 text-[11px] font-semibold font-mono">
+                <span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span>
+                <span>Wear Detected</span>
+              </div>
+            </div>
+            <p class="text-[13px] text-on-surface-variant leading-relaxed">
+              Vibration anomalies observed in the high-frequency spectrum indicate initial signs of inner raceway degradation.
+            </p>
+          </div>
+
+          <!-- Failure Probability Forecast Card -->
+          <div class="card flex flex-col gap-3">
+            <h3 class="font-mono text-[14px] font-semibold text-on-surface">Failure Probability (72h Forecast)</h3>
+            
+            <div class="flex flex-col gap-2.5">
+              <!-- Bearing Wear -->
+              <div class="flex items-center gap-3">
+                <span class="text-label-sm text-on-surface w-24">Bearing Wear</span>
+                <div class="flex-1 bg-surface-container-highest rounded-full h-2 overflow-hidden relative">
+                  <div class="absolute top-0 left-0 h-full bg-tertiary rounded-full w-[15%]"></div>
+                </div>
+                <span class="font-mono text-[13px] text-tertiary font-bold w-10 text-right">15%</span>
+              </div>
+
+              <!-- Overheating -->
+              <div class="flex items-center gap-3">
+                <span class="text-label-sm text-on-surface w-24">Overheating</span>
+                <div class="flex-1 bg-surface-container-highest rounded-full h-2 overflow-hidden relative">
+                  <div class="absolute top-0 left-0 h-full bg-primary rounded-full w-[5%]"></div>
+                </div>
+                <span class="font-mono text-[13px] text-on-surface font-medium w-10 text-right">5%</span>
+              </div>
+
+              <!-- Misalignment -->
+              <div class="flex items-center gap-3">
+                <span class="text-label-sm text-on-surface w-24">Misalignment</span>
+                <div class="flex-1 bg-surface-container-highest rounded-full h-2 overflow-hidden relative">
+                  <div class="absolute top-0 left-0 h-full bg-secondary rounded-full w-[2%]"></div>
+                </div>
+                <span class="font-mono text-[13px] text-on-surface font-medium w-10 text-right">2%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- RUL & Model Confidence 2-Column Grid -->
+          <div class="grid grid-cols-2 gap-3">
+            
+            <!-- Estimated RUL -->
+            <div class="card flex flex-col justify-between">
+              <span class="text-label-sm text-on-surface-variant flex items-center gap-1">
+                <span class="material-symbols-outlined text-[16px]">hourglass_empty</span>
+                Estimated RUL
+              </span>
+              <div class="flex items-baseline gap-1 mt-2">
+                <span class="text-display-lg text-primary font-mono text-[36px]" id="ai-rul-val">450</span>
+                <span class="text-label-sm text-on-surface-variant">hrs</span>
+              </div>
+            </div>
+
+            <!-- Model Confidence -->
+            <div class="card flex flex-col justify-between">
+              <span class="text-label-sm text-on-surface-variant flex items-center gap-1">
+                <span class="material-symbols-outlined text-[16px]">verified</span>
+                Confidence
+              </span>
+              <div class="relative w-16 h-16 self-center flex items-center justify-center mt-1">
+                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                  <path class="text-surface-container-highest" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5"></path>
+                  <path class="text-primary transition-all duration-1000" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="94, 100" stroke-linecap="round" stroke-width="3.5"></path>
+                </svg>
+                <span class="absolute font-mono text-[14px] font-bold text-on-surface">94%</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Recommended Action Card -->
+          <div class="card flex flex-col gap-2.5">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary text-[20px]">build_circle</span>
+              <h3 class="font-mono text-[14px] font-semibold text-on-surface">Recommended Action</h3>
+            </div>
+            <div class="bg-surface-container-low rounded-lg p-3 border border-border">
+              <p class="text-[13px] text-on-surface mb-3 leading-relaxed">
+                Schedule bearing lubrication within 48 hours to mitigate wear rate and avoid catastrophic failure.
+              </p>
+              <button class="btn btn-primary btn-full" id="btn-create-wo-from-ai">
+                <span class="material-symbols-outlined text-[18px]">calendar_add_on</span>
+                Create Work Order
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive AI Maintenance Assistant Console -->
+          <div class="flex flex-col gap-2 mt-1">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary text-[18px]">smart_toy</span>
+              <span class="text-label-sm text-on-surface">AI Maintenance Copilot</span>
+            </div>
+
+            <!-- Chat Transcript Box -->
+            <div class="flex flex-col gap-2 max-h-60 overflow-y-auto" id="ai-chat-messages">
+              <div class="ai-chat-bubble">
+                <div class="ai-avatar">
+                  <span class="material-symbols-outlined text-[18px]">smart_toy</span>
+                </div>
+                <div class="ai-message-text">
+                  I've analyzed the vibration data for <strong>ESP32_LATHE_01</strong>. High-frequency spikes at 3.2 kHz indicate bearing raceway friction. Would you like me to generate a lubrication schedule or review historical logs?
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Suggestion Prompts -->
+            <div class="flex gap-1.5 overflow-x-auto pb-1" id="chat-suggestion-chips">
+              <button class="px-2.5 py-1 rounded-full bg-surface-container-highest hover:bg-surface-bright text-[11px] text-primary border border-border whitespace-nowrap chip-prompt">
+                Lubrication Specs
+              </button>
+              <button class="px-2.5 py-1 rounded-full bg-surface-container-highest hover:bg-surface-bright text-[11px] text-primary border border-border whitespace-nowrap chip-prompt">
+                ISO 10816 Class
+              </button>
+              <button class="px-2.5 py-1 rounded-full bg-surface-container-highest hover:bg-surface-bright text-[11px] text-primary border border-border whitespace-nowrap chip-prompt">
+                Estimated Cost
+              </button>
+            </div>
+
+            <!-- Chat Input Bar -->
+            <form id="ai-chat-form" class="chat-input-bar">
+              <button type="button" class="icon-btn text-on-surface-variant hover:text-primary !w-7 !h-7" id="btn-voice-prompt" title="Voice Input">
+                <span class="material-symbols-outlined text-[18px]">mic</span>
+              </button>
+              <input type="text" id="ai-chat-input" class="chat-input" placeholder="Ask AI Assistant about diagnostics..." autocomplete="off">
+              <button type="submit" class="chat-send-btn" title="Send Question">
+                <span class="material-symbols-outlined text-[18px]">arrow_upward</span>
+              </button>
+            </form>
+          </div>
+
+        </section>
+
+        <!-- ==========================================
+             VIEW 5: MAINTENANCE & WORK ORDERS
+             ========================================== -->
+        <section class="view-section" id="view-maintenance">
+          
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="text-headline-lg text-on-surface">Maintenance</h1>
+              <p class="text-[13px] text-on-surface-variant">Work Orders & Servicing Logs</p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btn-open-new-wo-modal">
+              <span class="material-symbols-outlined text-[16px]">add</span>
+              New Order
+            </button>
+          </div>
+
+          <!-- Active Work Orders List -->
+          <div class="flex flex-col gap-2" id="work-orders-container">
+            
+            <!-- WO 1 -->
+            <div class="card flex flex-col gap-2 border-l-4 border-l-tertiary">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-primary font-bold text-[13px]">WO-8492</span>
+                  <span class="px-2 py-0.5 rounded-full bg-tertiary/20 text-tertiary text-[10px] font-bold uppercase font-mono">High Priority</span>
+                </div>
+                <span class="text-[11px] text-on-surface-variant">Due in 48 hrs</span>
+              </div>
+              <h4 class="font-semibold text-on-surface text-[14px]">Motor Bearing Lubrication & Acoustic Check</h4>
+              <p class="text-[12px] text-on-surface-variant">Apply ISO VG 220 synthetic grease to drive end bearing. Verify acoustic envelope reduction.</p>
+              <div class="flex items-center justify-between pt-2 border-t border-border mt-1">
+                <span class="text-[11px] text-on-surface-variant font-mono">Assigned: Tech J. Miller</span>
+                <button class="btn btn-secondary btn-sm btn-complete-wo" data-wo="WO-8492">Mark Completed</button>
+              </div>
+            </div>
+
+            <!-- WO 2 -->
+            <div class="card flex flex-col gap-2 border-l-4 border-l-primary">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-primary font-bold text-[13px]">WO-8480</span>
+                  <span class="px-2 py-0.5 rounded-full bg-primary/20 text-primary text-[10px] font-bold uppercase font-mono">Scheduled</span>
+                </div>
+                <span class="text-[11px] text-on-surface-variant">Next Week</span>
+              </div>
+              <h4 class="font-semibold text-on-surface text-[14px]">Laser Spindle Alignment Inspection</h4>
+              <p class="text-[12px] text-on-surface-variant">Routine 6-month laser dial indicator alignment check on main chuck drive.</p>
+              <div class="flex items-center justify-between pt-2 border-t border-border mt-1">
+                <span class="text-[11px] text-on-surface-variant font-mono">Assigned: Tech R. Sanchez</span>
+                <button class="btn btn-secondary btn-sm btn-complete-wo" data-wo="WO-8480">Mark Completed</button>
+              </div>
+            </div>
+
+            <!-- WO 3 -->
+            <div class="card flex flex-col gap-2 border-l-4 border-l-outline">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-primary font-bold text-[13px]">WO-8472</span>
+                  <span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant text-[10px] font-bold uppercase font-mono">Routine</span>
+                </div>
+                <span class="text-[11px] text-on-surface-variant">Aug 28</span>
+              </div>
+              <h4 class="font-semibold text-on-surface text-[14px]">ESP32 Accelerometer Calibration</h4>
+              <p class="text-[12px] text-on-surface-variant">Zero-point offset drift check on MPU-6050 vibration pickup sensor.</p>
+              <div class="flex items-center justify-between pt-2 border-t border-border mt-1">
+                <span class="text-[11px] text-on-surface-variant font-mono">Assigned: Maintenance Team</span>
+                <button class="btn btn-secondary btn-sm btn-complete-wo" data-wo="WO-8472">Mark Completed</button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Machine Specifications Card -->
+          <div class="card card-high flex flex-col gap-2">
+            <h3 class="text-headline-md text-[16px] text-on-surface">Equipment Specifications</h3>
+            <div class="grid grid-cols-2 gap-2 text-[12px] font-mono">
+              <div class="p-2 bg-surface-container-low rounded border border-border">
+                <div class="text-on-surface-variant text-[10px] uppercase">Asset Tag</div>
+                <div class="text-on-surface font-semibold">LATHE-CNC-01</div>
+              </div>
+              <div class="p-2 bg-surface-container-low rounded border border-border">
+                <div class="text-on-surface-variant text-[10px] uppercase">Power Rating</div>
+                <div class="text-on-surface font-semibold">5.5 kW (7.5 HP)</div>
+              </div>
+              <div class="p-2 bg-surface-container-low rounded border border-border">
+                <div class="text-on-surface-variant text-[10px] uppercase">Node Firmware</div>
+                <div class="text-on-surface font-semibold">v2.4.1 (BLE-Mesh)</div>
+              </div>
+              <div class="p-2 bg-surface-container-low rounded border border-border">
+                <div class="text-on-surface-variant text-[10px] uppercase">Operating Hours</div>
+                <div class="text-on-surface font-semibold">14,280 hrs</div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+      </main>
+
+      <!-- Fixed Bottom Navigation -->
+      <nav class="app-nav" id="main-bottom-nav">
+        <a href="#dashboard" class="nav-item active" data-view="view-dashboard" id="nav-btn-dashboard">
+          <span class="material-symbols-outlined">dashboard</span>
+          <span class="nav-label">Dashboard</span>
+        </a>
+        <a href="#bluetooth" class="nav-item" data-view="view-bluetooth" id="nav-btn-bluetooth">
+          <span class="material-symbols-outlined">bluetooth</span>
+          <span class="nav-label">Bluetooth</span>
+        </a>
+        <a href="#live" class="nav-item" data-view="view-live" id="nav-btn-live">
+          <span class="material-symbols-outlined">sensors</span>
+          <span class="nav-label">Live</span>
+        </a>
+        <a href="#ai-diagnostics" class="nav-item" data-view="view-ai-diagnostics" id="nav-btn-ai">
+          <span class="material-symbols-outlined">psychology</span>
+          <span class="nav-label">AI</span>
+        </a>
+        <a href="#maintenance" class="nav-item" data-view="view-maintenance" id="nav-btn-maintenance">
+          <span class="material-symbols-outlined">build</span>
+          <span class="nav-label">Maint.</span>
+        </a>
+      </nav>
+
+      <!-- Work Order Creation Modal -->
+      <div class="modal-overlay" id="modal-work-order">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h3 class="text-headline-md text-on-surface flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary">calendar_add_on</span>
+              Create Maintenance Work Order
+            </h3>
+            <button class="icon-btn" id="btn-close-wo-modal">
+              <span class="material-symbols-outlined">close</span>
+            </button>
+          </div>
+
+          <form id="form-create-wo" class="flex flex-col gap-3">
+            <div class="form-group">
+              <label class="form-label">Asset / Machine</label>
+              <input type="text" class="form-input" id="wo-input-asset" value="ESP32_LATHE_01 (Motor Drive)" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Task Title</label>
+              <input type="text" class="form-input" id="wo-input-title" value="Bearing Lubrication & Raceways Inspection" required>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div class="form-group">
+                <label class="form-label">Priority</label>
+                <select class="form-select" id="wo-input-priority">
+                  <option value="Critical">Critical (Immediate)</option>
+                  <option value="High" selected>High (48 Hours)</option>
+                  <option value="Routine">Routine Scheduled</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Assigned Technician</label>
+                <select class="form-select" id="wo-input-tech">
+                  <option value="Tech J. Miller">Tech J. Miller</option>
+                  <option value="Tech R. Sanchez">Tech R. Sanchez</option>
+                  <option value="Tech A. Patel">Tech A. Patel</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Work Description & Notes</label>
+              <textarea class="form-textarea" rows="3" id="wo-input-desc">Apply ISO VG 220 synthetic grease. Inspect inner and outer raceways for vibration reduction.</textarea>
+            </div>
+
+            <div class="flex justify-end gap-2 mt-2">
+              <button type="button" class="btn btn-secondary" id="btn-cancel-wo">Cancel</button>
+              <button type="submit" class="btn btn-primary">Create Work Order</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Main JavaScript App Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
